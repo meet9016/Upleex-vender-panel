@@ -16,6 +16,7 @@ import { BreadcrumbProvider, useBreadcrumb } from "@/context/BreadcrumbContext";
 import { KycGuard } from "@/components/common/KycGuard";
 import { KycProvider } from "@/context/KycContext";
 import SocketHandler from "@/components/common/SocketHandler";
+import VendorSupportChatbot from "@/components/common/VendorSupportChatbot";
 import Loader from "@/components/common/Loader";
 import PageLoader from "@/components/common/PageLoader";
 
@@ -75,6 +76,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
         </main>
       </div>
       <BottomNav />
+      <VendorSupportChatbot />
     </div>
   );
 }

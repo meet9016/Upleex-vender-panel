@@ -3,29 +3,34 @@
 import { useEffect, useRef, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 
-const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:3688';
+const getDefaultSocketUrl = () => {
+  if (process.env.NEXT_PUBLIC_SOCKET_URL) return process.env.NEXT_PUBLIC_SOCKET_URL;
+  if (process.env.NEXT_PUBLIC_APP_URL) {
+    try {
+      return new URL(process.env.NEXT_PUBLIC_APP_URL).origin;
+    } catch {
+      // ignore invalid URL
+    }
+  }
+  return 'http://localhost:3689';
+};
+
+const SOCKET_URL = getDefaultSocketUrl();
 const SOCKET_PATH = process.env.NEXT_PUBLIC_SOCKET_PATH || '/api/socket.io';
 
 export const useSocket = (vendorId: string | undefined, type: 'vendor' = 'vendor') => {
   const socketRef = useRef<Socket | null>(null);
+  const [socketState, setSocketState] = useState<Socket | null>(null);
   const [isConnected, setIsConnected] = useState(false);
-  const vendorIdRef = useRef<string | undefined>(vendorId);
-
-  useEffect(() => {
-    vendorIdRef.current = vendorId;
-  }, [vendorId]);
 
   useEffect(() => {
     if (!vendorId) {
-      console.log('Socket not initialized: No vendor ID provided');
       if (socketRef.current) {
         socketRef.current.disconnect();
         socketRef.current = null;
+        setSocketState(null);
+        setIsConnected(false);
       }
-      return;
-    }
-
-    if (socketRef.current && vendorIdRef.current === vendorId) {
       return;
     }
 
@@ -33,8 +38,8 @@ export const useSocket = (vendorId: string | undefined, type: 'vendor' = 'vendor
       socketRef.current.disconnect();
     }
 
-    console.log(`Connecting to Socket server: ${SOCKET_URL} for vendor ${vendorId}`);
-    socketRef.current = io(SOCKET_URL, {
+    console.log(`Connecting to Socket server: ${SOCKET_URL} (path: ${SOCKET_PATH}) for vendor ${vendorId}`);
+    const newSocket = io(SOCKET_URL, {
       path: SOCKET_PATH,
       transports: ['polling', 'websocket'],
       reconnection: true,
@@ -45,26 +50,35 @@ export const useSocket = (vendorId: string | undefined, type: 'vendor' = 'vendor
       withCredentials: true,
     });
 
-    socketRef.current.on('connect', () => {
-      console.log('Vendor Socket connected:', socketRef.current?.id);
+    socketRef.current = newSocket;
+    setSocketState(newSocket);
+
+    const joinRoom = () => {
+      console.log('Vendor Socket connected:', newSocket.id, 'joining room vendor_' + vendorId);
       setIsConnected(true);
-      socketRef.current?.emit('join', { id: vendorId, type });
-    });
+      newSocket.emit('join', { id: vendorId, type });
+    };
 
-    socketRef.current.on('connect_error', (error) => {
+    newSocket.on('connect', joinRoom);
+
+    newSocket.on('connect_error', (error) => {
       console.error('Vendor Socket connection error:', error);
+      setIsConnected(false);
     });
 
-    socketRef.current.on('disconnect', () => {
+    newSocket.on('disconnect', () => {
       console.log('Vendor Socket disconnected');
       setIsConnected(false);
     });
 
     return () => {
-      if (socketRef.current) {
-        socketRef.current.disconnect();
+      newSocket.off('connect', joinRoom);
+      newSocket.disconnect();
+      if (socketRef.current === newSocket) {
         socketRef.current = null;
+        setSocketState(null);
       }
+      setIsConnected(false);
     };
   }, [vendorId, type]);
 
@@ -80,7 +94,7 @@ export const useSocket = (vendorId: string | undefined, type: 'vendor' = 'vendor
     socketRef.current?.emit(event, data);
   };
 
-  return { socket: socketRef.current, isConnected, on, off, emit };
+  return { socket: socketState, isConnected, on, off, emit };
 };
 
 export default useSocket;

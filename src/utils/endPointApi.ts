@@ -102,6 +102,11 @@ export interface EndPointApi {
     postPurchaseGeneralPlan: string;
     getVendorGeneralPurchases: string;
     getDemoNumbers: string;
+    // Vendor Support Chat
+    vendorSupportChatInit: string;
+    vendorSupportChatMessages: string;
+    vendorSupportChatSend: string;
+    vendorSupportChatMarkRead: string;
 }
 
 // Define and export the API endpoint object
@@ -219,6 +224,11 @@ const endPointApi: EndPointApi = {
     postPurchaseGeneralPlan: 'general-plans/purchase',
     getVendorGeneralPurchases: 'general-plans/vendor-purchases',
     getDemoNumbers: 'settings/demoNumbers',
+    // Vendor Support Chat
+    vendorSupportChatInit: 'support-chat/vendor/init',
+    vendorSupportChatMessages: 'support-chat/vendor/messages',
+    vendorSupportChatSend: 'support-chat/vendor/send',
+    vendorSupportChatMarkRead: 'support-chat/vendor/mark-read',
 };
 
 export default endPointApi;
