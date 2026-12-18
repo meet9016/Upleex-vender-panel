@@ -26,48 +26,23 @@ import Tooltip from "@/components/common/Tooltip";
 const normalizeHashtagInput = (value: string) =>
     value.replace(/(^|,\s*)(?!#)(?=\S)/g, '$1#');
 
-const fashionSizeGroups: Record<string, { label: string; sizes: string[] }[]> = {
-    menClothing: [
-        { label: "T-Shirt", sizes: ["XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL", "Free Size", "Custom"] },
-        { label: "Shirt", sizes: ["XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL", "Free Size", "Custom"] },
-        { label: "Kurta", sizes: ["XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL", "Free Size", "Custom"] },
-        { label: "Blazer", sizes: ["36", "38", "40", "42", "44", "46", "48", "50", "52", "54", "56", "58", "60", "Custom"] },
-        { label: "Pants", sizes: ["26", "28", "30", "32", "34", "36", "38", "40", "42", "44", "46", "48", "50", "52", "Custom Size", "Free Size"] },
-        { label: "Men's Footwear", sizes: ["5", "6", "7", "8", "9", "10", "11", "12", "13", "14"] },
-    ],
-    womenClothing: [
-        { label: "Tops", sizes: ["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL", "6XL", "Free Size", "Custom"] },
-        { label: "T-Shirts", sizes: ["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL", "6XL", "Free Size", "Custom"] },
-        { label: "Shirts", sizes: ["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL", "6XL", "Free Size", "Custom"] },
-        { label: "Dresses", sizes: ["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL", "6XL", "Free Size", "Custom"] },
-        { label: "Kurtis", sizes: ["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL", "6XL", "Free Size", "Custom"] },
-        { label: "Gowns", sizes: ["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL", "6XL", "Free Size", "Custom"] },
-        { label: "Jeans", sizes: ["24", "26", "28", "30", "32", "34", "36", "38", "40", "42", "44", "Custom"] },
-        { label: "Pants", sizes: ["24", "26", "28", "30", "32", "34", "36", "38", "40", "42", "44", "Custom"] },
-        { label: "Trousers", sizes: ["24", "26", "28", "30", "32", "34", "36", "38", "40", "42", "44", "Custom"] },
-        { label: "Women's Footwear", sizes: ["2", "3", "4", "5", "6", "7", "8", "9", "10"] },
-    ],
-    menFootwear: [{ label: "Men's Footwear", sizes: ["5", "6", "7", "8", "9", "10", "11", "12", "13", "14"] }],
-    womenFootwear: [{ label: "Women's Footwear", sizes: ["2", "3", "4", "5", "6", "7", "8", "9", "10"] }],
-    innerwear: [{ label: "Innerwear", sizes: ["28A", "28B", "28C", "28D", "28DD", "28E", "28F", "30A", "30B", "30C", "30D", "30DD", "30E", "30F", "32A", "32B", "32C", "32D", "32DD", "32E", "32F", "34A", "34B", "34C", "34D", "34DD", "34E", "34F", "36A", "36B", "36C", "36D", "36DD", "36E", "36F", "38A", "38B", "38C", "38D", "38DD", "38E", "38F", "40A", "40B", "40C", "40D", "40DD", "40E", "40F", "42A", "42B", "42C", "42D", "42DD", "42E", "42F", "44A", "44B", "44C", "44D", "44DD", "44E", "44F"] }],
-    jewellery: [{ label: "Ring", sizes: ["6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "Custom"] }],
-    bangles: [{ label: "Bangles", sizes: ["2.0", "2.2", "2.4", "2.6", "2.8", "2.10", "2.12", "2.14", "2.16", "2.18", "Custom"] }],
-};
+interface CustomAttributeItemType {
+    label: string;
+    options: string[];
+}
 
-const getFashionSizeGroups = (subcategoryLabel: string) => {
-    const label = subcategoryLabel.toLowerCase();
-    const isMen = /(^|[^a-z])men([^a-z]|$)/.test(label);
-    const isWomen = /(^|[^a-z])women([^a-z]|$)/.test(label);
-    if (isMen && label.includes('clothing')) return fashionSizeGroups.menClothing;
-    if (isWomen && label.includes('clothing')) return fashionSizeGroups.womenClothing;
-    if (label.includes('innerwear')) return fashionSizeGroups.innerwear;
-    if (label.includes('bangle')) return fashionSizeGroups.bangles;
-    if (label.includes('jewellery') || label.includes('ring')) return fashionSizeGroups.jewellery;
-    if (isMen && label.includes('footwear')) return fashionSizeGroups.menFootwear;
-    if (isWomen && label.includes('footwear')) return fashionSizeGroups.womenFootwear;
-    if (label.includes('footwear')) return [...fashionSizeGroups.menFootwear, ...fashionSizeGroups.womenFootwear];
-    return [];
-};
+interface CustomAttributeDef {
+    name: string;
+    mode: "options" | "grouped";
+    options: string[];
+    item_types: CustomAttributeItemType[];
+}
+
+interface ProductCustomAttributeValue {
+    attribute_name: string;
+    item_type: string;
+    values: string[];
+}
 
 /* <!-- ========================================================== Types ========================================================== --> */
 
@@ -103,6 +78,7 @@ export type Option = {
     image?: string;
     gst?: number;
     hsnCodes?: any[];
+    custom_attributes?: CustomAttributeDef[];
 };
 
 export default function AddProductPage() {
@@ -153,6 +129,7 @@ export default function AddProductPage() {
         hashtags: string;
         fashionItemType: string;
         selectedSizes: string[];
+        customAttributes: ProductCustomAttributeValue[];
     }>({
         category: null,
         subCategory: null,
@@ -182,6 +159,7 @@ export default function AddProductPage() {
         hashtags: "",
         fashionItemType: "",
         selectedSizes: [],
+        customAttributes: [],
     });
 
     const [mainPreview, setMainPreview] = useState<mainImg[]>([]);
@@ -620,6 +598,19 @@ export default function AddProductPage() {
                             : "",
                         fashionItemType: data.fashion_item_type || "",
                         selectedSizes: data.sizes && Array.isArray(data.sizes) ? data.sizes : [],
+                        customAttributes: Array.isArray(data.custom_attributes) && data.custom_attributes.length > 0
+                            ? data.custom_attributes.map((a: any) => ({
+                                attribute_name: a.attribute_name || "",
+                                item_type: a.item_type || "",
+                                values: Array.isArray(a.values) ? a.values : [],
+                            }))
+                            : (Array.isArray(data.sizes) && data.sizes.length > 0
+                                ? [{
+                                    attribute_name: data.fashion_item_type || "Size",
+                                    item_type: data.fashion_item_type || "",
+                                    values: data.sizes,
+                                }]
+                                : []),
                     });
 
                     setSelectedCategory(String(data.category_id || ""));
@@ -714,6 +705,7 @@ export default function AddProductPage() {
             image: item.image,
             hsnCodes: item.hsnCodes || [],
             gst: item.gst || 0,
+            custom_attributes: item.custom_attributes || [],
         }));
 
         setSubCategoryList(subcats);
@@ -1002,16 +994,27 @@ export default function AddProductPage() {
                 formdata.append("hashtags", "");
             }
 
-            // Append optional fashion item type
-            if (formData.fashionItemType) {
-                formdata.append("fashion_item_type", formData.fashionItemType);
-            }
-            if (formData.selectedSizes && formData.selectedSizes.length > 0) {
-                // Send sizes as comma-separated string
-                formdata.append("sizes", formData.selectedSizes.join(','));
-            } else {
-                formdata.append("sizes", "");
-            }
+            // Append dynamic custom attributes and backward-compatible size fields
+            const cleanedCustomAttributes = (formData.customAttributes || [])
+                .map((attr) => ({
+                    attribute_name: (attr.attribute_name || "").trim(),
+                    item_type: (attr.item_type || "").trim(),
+                    values: Array.isArray(attr.values) ? attr.values.filter(Boolean) : [],
+                }))
+                .filter((attr) => attr.values.length > 0);
+
+            formdata.append("custom_attributes", JSON.stringify(cleanedCustomAttributes));
+
+            const primaryAttr = cleanedCustomAttributes[0];
+            const resolvedItemType = primaryAttr
+                ? (primaryAttr.item_type || primaryAttr.attribute_name || "")
+                : (formData.fashionItemType || "");
+            const resolvedSizes = primaryAttr
+                ? primaryAttr.values
+                : (formData.selectedSizes || []);
+
+            formdata.append("fashion_item_type", resolvedItemType);
+            formdata.append("sizes", resolvedSizes.length > 0 ? resolvedSizes.join(',') : "");
 
             // ---------- Sell FLOW ----------
             if (isSell) {
@@ -1182,6 +1185,7 @@ export default function AddProductPage() {
                                 handleChange("subCategory", null);
                                 handleChange("fashionItemType", "");
                                 handleChange("selectedSizes", []);
+                                handleChange("customAttributes", []);
                                 setSelectedSubCategory(null);
                             }}
                         />
@@ -1207,6 +1211,7 @@ export default function AddProductPage() {
                                 handleChange("subCategory", val);
                                 handleChange("fashionItemType", "");
                                 handleChange("selectedSizes", []);
+                                handleChange("customAttributes", []);
                                 setSelectedSubCategory(val);
                                 // Auto-fill GST when subcategory is selected
                                 const selectedSubCat = subCategoryList.find((s: any) => String(s.value) === String(val));
@@ -1530,77 +1535,184 @@ export default function AddProductPage() {
                         </div>
                     </div>
 
-                    {/* ================= Optional Fashion Category Sizing/Gender Fields ================= */}
+                    {/* ================= Dynamic Category/Subcategory Custom Attributes ================= */}
                     {(() => {
-                        const isFashion = (() => {
-                            if (formData.category) {
-                                const catObj = categoriesData.find((c: any) => String(c.categories_id || c.id) === String(formData.category));
-                                if (catObj && (catObj.categories_name || catObj.name || '').toLowerCase().includes('fashion')) {
-                                    return true;
-                                }
-                            }
-                            return false;
-                        })();
-
-                        if (!isFashion) return null;
-
-                        const selectedSubcategoryLabel = subCategoryList.find(
-                            (option) => String(option.value) === String(formData.subCategory)
-                        )?.label || '';
-                        const availableFashionItems = getFashionSizeGroups(selectedSubcategoryLabel);
-                        const selectedFashionItem = availableFashionItems.find(
-                            (item) => item.label === formData.fashionItemType
+                        const selectedCatObj = categoriesData.find(
+                            (c: any) => String(c.categories_id || c.id) === String(formData.category)
+                        );
+                        const selectedSubObj = (selectedCatObj?.subcategories || []).find(
+                            (s: any) => String(s.subcategory_id || s.id) === String(formData.subCategory)
                         );
 
-                        const handleSizeToggle = (size: string) => {
-                            const current = formData.selectedSizes || [];
-                            const updated = current.includes(size) ? current.filter(s => s !== size) : [...current, size];
-                            handleChange("selectedSizes", updated);
+                        const subAttrs: CustomAttributeDef[] = Array.isArray(selectedSubObj?.custom_attributes)
+                            ? selectedSubObj.custom_attributes
+                            : [];
+                        const catAttrs: CustomAttributeDef[] = Array.isArray(selectedCatObj?.custom_attributes)
+                            ? selectedCatObj.custom_attributes
+                            : [];
+                        const activeCustomAttributes: CustomAttributeDef[] =
+                            subAttrs.length > 0 ? subAttrs : catAttrs;
+
+                        if (!activeCustomAttributes.length) return null;
+
+                        const scopeLabel =
+                            subAttrs.length > 0
+                                ? (selectedSubObj?.subcategory_name || selectedSubObj?.name || "")
+                                : (selectedCatObj?.categories_name || selectedCatObj?.name || "");
+
+                        const getAttrSelection = (attrName: string): ProductCustomAttributeValue => {
+                            const existing = (formData.customAttributes || []).find(
+                                (item) => item.attribute_name.toLowerCase() === attrName.toLowerCase()
+                            );
+                            if (existing) return existing;
+                            // Fallback match when editing a single-attribute legacy product
+                            if (activeCustomAttributes.length === 1 && formData.customAttributes.length === 1) {
+                                return formData.customAttributes[0];
+                            }
+                            return { attribute_name: attrName, item_type: "", values: [] };
+                        };
+
+                        const updateAttrSelection = (
+                            attrName: string,
+                            nextItemType: string,
+                            nextValues: string[]
+                        ) => {
+                            const currentList = formData.customAttributes || [];
+                            const idx = currentList.findIndex(
+                                (item) => item.attribute_name.toLowerCase() === attrName.toLowerCase()
+                            );
+                            let updated: ProductCustomAttributeValue[];
+                            if (idx >= 0) {
+                                updated = currentList.map((item, i) =>
+                                    i === idx
+                                        ? { attribute_name: attrName, item_type: nextItemType, values: nextValues }
+                                        : item
+                                );
+                            } else {
+                                updated = [
+                                    ...currentList,
+                                    { attribute_name: attrName, item_type: nextItemType, values: nextValues },
+                                ];
+                            }
+                            handleChange("customAttributes", updated);
+
+                            const primary = updated.find((u) => u.values.length > 0) || updated[0];
+                            handleChange("fashionItemType", primary ? (primary.item_type || primary.attribute_name) : "");
+                            handleChange("selectedSizes", primary ? primary.values : []);
                         };
 
                         return (
                             <div className="lg:col-span-2 p-5 bg-amber-50/40 dark:bg-gray-800/60 rounded-2xl border border-amber-200 dark:border-gray-700 shadow-sm space-y-4">
-                                <h3 className="font-bold text-gray-800 dark:text-white text-md">Fashion Custom Attributes</h3>
-                                
-                                <div className="space-y-4">
-                                    <div>
-                                        <Label className="font-semibold text-gray-700 dark:text-gray-200 mb-1.5">Item Type (Optional)</Label>
-                                        <SearchableDropdown
-                                            searchable
-                                            options={availableFashionItems.map((item) => ({ value: item.label, label: item.label }))}
-                                            value={formData.fashionItemType}
-                                            placeholder={availableFashionItems.length ? "Select item type" : "Select a fashion subcategory first"}
-                                            onChange={(value) => {
-                                                handleChange("fashionItemType", value);
-                                                handleChange("selectedSizes", []);
-                                            }}
-                                        />
-                                    </div>
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <h3 className="font-bold text-gray-800 dark:text-white text-md">
+                                        {scopeLabel ? `${scopeLabel} Custom Attributes` : "Custom Attributes"}
+                                    </h3>
+                                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                                        Select applicable options (Optional)
+                                    </span>
+                                </div>
 
-                                    {selectedFashionItem && (
-                                        <div>
-                                            <Label className="font-semibold text-gray-700 dark:text-gray-200 mb-1.5">Available Sizes (Optional)</Label>
-                                            <div className="flex flex-wrap gap-2 max-h-[300px] overflow-y-auto pr-1">
-                                                    {selectedFashionItem.sizes.map((sz) => {
-                                                        const isSelected = (formData.selectedSizes || []).includes(sz);
+                                <div className="space-y-5">
+                                    {activeCustomAttributes.map((attr, attrIdx) => {
+                                        const selection = getAttrSelection(attr.name);
+
+                                        if (attr.mode === "grouped" && Array.isArray(attr.item_types) && attr.item_types.length > 0) {
+                                            const selectedItemType = attr.item_types.find(
+                                                (it) => it.label === selection.item_type
+                                            );
+                                            const options = selectedItemType?.options || [];
+
+                                            return (
+                                                <div key={`${attr.name}-${attrIdx}`} className="space-y-3 pb-3 border-b last:border-b-0 border-amber-200/60 dark:border-gray-700 last:pb-0">
+                                                    <div>
+                                                        <Label className="font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                                                            {attr.name} — Item Type (Optional)
+                                                        </Label>
+                                                        <SearchableDropdown
+                                                            searchable
+                                                            options={attr.item_types.map((item) => ({
+                                                                value: item.label,
+                                                                label: item.label,
+                                                            }))}
+                                                            value={selection.item_type}
+                                                            placeholder={`Select ${attr.name.toLowerCase()} type`}
+                                                            onChange={(value) => {
+                                                                updateAttrSelection(attr.name, value, []);
+                                                            }}
+                                                        />
+                                                    </div>
+
+                                                    {selectedItemType && options.length > 0 && (
+                                                        <div>
+                                                            <Label className="font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                                                                Available {attr.name} Options (Optional)
+                                                            </Label>
+                                                            <div className="flex flex-wrap gap-2 max-h-[300px] overflow-y-auto pr-1">
+                                                                {options.map((opt) => {
+                                                                    const isSelected = selection.values.includes(opt);
+                                                                    return (
+                                                                        <button
+                                                                            key={opt}
+                                                                            type="button"
+                                                                            onClick={() => {
+                                                                                const nextValues = isSelected
+                                                                                    ? selection.values.filter((v) => v !== opt)
+                                                                                    : [...selection.values, opt];
+                                                                                updateAttrSelection(attr.name, selection.item_type, nextValues);
+                                                                            }}
+                                                                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                                                                                isSelected
+                                                                                    ? 'bg-blue-600 border-blue-600 text-white shadow-sm'
+                                                                                    : 'bg-white hover:bg-slate-50 border-gray-200 text-gray-700 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300'
+                                                                            }`}
+                                                                        >
+                                                                            {opt}
+                                                                        </button>
+                                                                    );
+                                                                })}
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            );
+                                        }
+
+                                        // Direct options mode (e.g., Shampoo -> Volume: 100 ml, 200 ml, 500 ml)
+                                        const directOptions = Array.isArray(attr.options) ? attr.options : [];
+                                        if (!directOptions.length) return null;
+
+                                        return (
+                                            <div key={`${attr.name}-${attrIdx}`} className="space-y-2 pb-3 border-b last:border-b-0 border-amber-200/60 dark:border-gray-700 last:pb-0">
+                                                <Label className="font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                                                    {attr.name} (Optional)
+                                                </Label>
+                                                <div className="flex flex-wrap gap-2 max-h-[300px] overflow-y-auto pr-1">
+                                                    {directOptions.map((opt) => {
+                                                        const isSelected = selection.values.includes(opt);
                                                         return (
                                                             <button
-                                                                key={sz}
+                                                                key={opt}
                                                                 type="button"
-                                                                onClick={() => handleSizeToggle(sz)}
+                                                                onClick={() => {
+                                                                    const nextValues = isSelected
+                                                                        ? selection.values.filter((v) => v !== opt)
+                                                                        : [...selection.values, opt];
+                                                                    updateAttrSelection(attr.name, "", nextValues);
+                                                                }}
                                                                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
                                                                     isSelected
                                                                         ? 'bg-blue-600 border-blue-600 text-white shadow-sm'
                                                                         : 'bg-white hover:bg-slate-50 border-gray-200 text-gray-700 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300'
                                                                 }`}
                                                             >
-                                                                {sz}
+                                                                {opt}
                                                             </button>
                                                         );
                                                     })}
+                                                </div>
                                             </div>
-                                        </div>
-                                    )}
+                                        );
+                                    })}
                                 </div>
                             </div>
                         );
