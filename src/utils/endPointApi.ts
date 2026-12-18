@@ -24,6 +24,13 @@ export interface EndPointApi {
     updateVendorProductDetails: string;
     postBulkDeactivateProducts: string;
     postBulkDeleteProducts: string;
+    downloadBulkProductTemplate: string;
+    parseBulkProductExcel: string;
+    bulkCreateProducts: string;
+    getBulkImages: string;
+    uploadBulkImages: string;
+    deleteBulkImage: string;
+    bulkDeleteBulkImages: string;
     postPurchasePlan: string;
     postCreateListingPlan: string;
     postCustomPlanRequest: string;
@@ -140,6 +147,13 @@ const endPointApi: EndPointApi = {
     postDeleteVendorProductList: 'products/delete',
     postBulkDeactivateProducts: 'products/bulk-deactivate',
     postBulkDeleteProducts: 'products/bulk-delete',
+    downloadBulkProductTemplate: 'products/bulk-template',
+    parseBulkProductExcel: 'products/parse-bulk-excel',
+    bulkCreateProducts: 'products/bulk-create',
+    getBulkImages: 'products/bulk-images',
+    uploadBulkImages: 'products/bulk-images',
+    deleteBulkImage: 'products/bulk-images',
+    bulkDeleteBulkImages: 'products/bulk-images/bulk-delete',
     postPurchasePlan: 'products/purchase-plan',
     getPlanOptions: 'listing-plans/options',
     postCreateListingPlan: 'listing-plans/create',

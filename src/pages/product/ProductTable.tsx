@@ -21,7 +21,7 @@ import { Modal } from '@/components/ui/modal';
 import Loader from '@/components/common/Loader';
 import { exportProductsToExcel, exportProductsToPDF } from '@/utils/exportUtils';
 import { FaFileExcel, FaFilePdf, FaDownload } from 'react-icons/fa';
-import { FiMoreVertical, FiSlash, FiTrash2, FiFileText, FiPauseCircle, FiEye, FiEyeOff } from 'react-icons/fi';
+import { FiMoreVertical, FiSlash, FiTrash2, FiFileText, FiPauseCircle, FiEye, FiEyeOff, FiUpload, FiImage } from 'react-icons/fi';
 import PlanSelectionDialog from '@/components/common/PlanSelectionDialog';
 import Button from '@/components/ui/button/Button';
 import Switch from '@/components/form/switch/Switch';
@@ -1205,6 +1205,26 @@ const ProductTable = () => {
 
           <button
             onClick={() => {
+              router.push('/product/bulkImages');
+            }}
+            className="hidden sm:flex px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold transition-all duration-300 shadow-lg shadow-indigo-100 dark:shadow-none items-center gap-2 h-10 text-sm whitespace-nowrap"
+          >
+            <FiImage className="text-base" />
+            <span>Bulk Images</span>
+          </button>
+
+          <button
+            onClick={() => {
+              router.push('/product/bulkUpload');
+            }}
+            className="hidden sm:flex px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition-all duration-300 shadow-lg shadow-emerald-100 dark:shadow-none items-center gap-2 h-10 text-sm whitespace-nowrap"
+          >
+            <FiUpload className="text-base" />
+            <span>Bulk Upload</span>
+          </button>
+
+          <button
+            onClick={() => {
               router.push('/product/addProduct');
             }}
             className="hidden sm:flex px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-all duration-300 shadow-lg shadow-blue-100 dark:shadow-none items-center gap-2 h-10 text-sm whitespace-nowrap"
@@ -1308,6 +1328,12 @@ const ProductTable = () => {
                       <button onClick={() => { setShowActionsMenu(false); openBulkAction("delete"); }} className="group w-full flex items-center justify-between px-4 py-3 text-[13px] font-medium text-rose-600 border-l-4 border-transparent hover:border-rose-500 hover:bg-rose-50/50 transition-all">
                         <div className="flex items-center gap-3"><FiTrash2 className="text-lg" /><span>Delete Selected</span></div>
                         <span className="px-2 py-0.5 bg-rose-100 text-rose-600 text-[10px] font-bold rounded-full">{selectedRows.length}</span>
+                      </button>
+                      <button onClick={() => { setShowActionsMenu(false); router.push("/product/bulkImages"); }} className="group w-full flex items-center gap-3 px-4 py-3 text-[13px] font-medium text-gray-700 dark:text-gray-300 border-l-4 border-transparent hover:border-indigo-500 hover:bg-indigo-50/50 transition-all">
+                        <FiImage className="text-lg text-indigo-600" /><span>Bulk Images</span>
+                      </button>
+                      <button onClick={() => { setShowActionsMenu(false); router.push("/product/bulkUpload"); }} className="group w-full flex items-center gap-3 px-4 py-3 text-[13px] font-medium text-gray-700 dark:text-gray-300 border-l-4 border-transparent hover:border-emerald-500 hover:bg-emerald-50/50 transition-all">
+                        <FiUpload className="text-lg text-emerald-600" /><span>Bulk Upload</span>
                       </button>
                       <button onClick={() => { setShowActionsMenu(false); router.push("/draft"); }} className="group w-full flex items-center gap-3 px-4 py-3 text-[13px] font-medium text-gray-700 dark:text-gray-300 border-l-4 border-transparent hover:border-indigo-500 hover:bg-indigo-50/50 transition-all">
                         <FiFileText className="text-lg text-indigo-500" /><span>View Drafts</span>
@@ -1559,6 +1585,26 @@ const ProductTable = () => {
                 </div> */}
 
                 <div className="py-1">
+                  <button
+                    onClick={() => {
+                      setShowActionsMenu(false);
+                      router.push("/product/bulkImages");
+                    }}
+                    className="group w-full flex items-center gap-3 px-4 py-3 text-[13px] font-medium text-gray-700 dark:text-gray-300 border-l-4 border-transparent hover:border-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-indigo-900/10 transition-all duration-200"
+                  >
+                    <FiImage className="text-lg text-indigo-600 group-hover:scale-110 transition-transform duration-200" />
+                    <span>Bulk Image Upload</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowActionsMenu(false);
+                      router.push("/product/bulkUpload");
+                    }}
+                    className="group w-full flex items-center gap-3 px-4 py-3 text-[13px] font-medium text-gray-700 dark:text-gray-300 border-l-4 border-transparent hover:border-emerald-500 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 transition-all duration-200"
+                  >
+                    <FiUpload className="text-lg text-emerald-600 group-hover:scale-110 transition-transform duration-200" />
+                    <span>Bulk Upload Products</span>
+                  </button>
                   <button
                     onClick={() => {
                       setShowActionsMenu(false);
